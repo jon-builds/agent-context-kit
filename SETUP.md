@@ -18,17 +18,25 @@ The vault must stay portable, because the user may change harness or model later
 - **If you can only fetch URLs:** fetch `MANIFEST.txt` from the raw base. Then fetch each path it lists when you need it. Every path is relative to the raw base.
 - Never scaffold inside the kit clone. The vault goes in the folder the user chose (usually the current, empty folder).
 
-Read `scaffold/AGENTS.md.tmpl` now. It holds the operating rules you'll install, and the interview below fills its blanks.
+Read these now, before the interview:
+- `scaffold/AGENTS.md.tmpl`: the operating rules you'll install. The interview fills its blanks.
+- `scaffold/skills/sync/SKILL.md` and `scaffold/skills/correct/SKILL.md`
+- `scaffold/templates/`
+- `docs/portability.md`
+
+**Dates:** whenever you need today's date or the time, read it from the system (for example `date -u +%Y-%m-%dT%H:%M:%S+00:00`). Never guess it.
 
 ## Step 1: interview the user, then stop
 
-Ask all of these in one message, then wait for the answers:
+Ask all of these in one message, then wait for the answers. Fewer projects or people than the ranges suggest is fine, and so is "skip" for anything.
 
 1. **Harness and model.** Which agent harness and model are you running in? (Answer from your own knowledge of yourself, and confirm with the user.) Then check the harness's docs (don't assume) for four things:
    - how it loads project instructions (which filename)
    - whether it supports skills or custom commands
    - whether it supports lifecycle hooks (session start, after a file edit)
    - how it connects to external tools (MCP, CLI, plugins)
+
+   If you can't reach the docs, answer from what you know about your own harness, tell the user it's unverified, and use `docs/portability.md` as a guide.
 2. **Sources.** Which tools hold your context today? Meeting notes, email, calendar, task manager, chat, docs, a notes app. Which can I reach from here?
 3. **Meeting capture.** How are your meetings captured, and what does each capture leave behind? It could be a full transcript, an AI summary only, your own notes, or nothing. Does it differ between work and personal, or by who organised the meeting? Would you be willing to start recording or transcribing where it's allowed?
 4. **Projects.** What are your 3-8 active projects or ongoing areas, work and personal? Give each one a sentence.
@@ -65,21 +73,27 @@ Choose with the user and write the result into the vault's `AGENTS.md`:
 ## Step 3: scaffold
 
 In the vault folder:
-1. `git init`. Then copy `scaffold/` into the vault root: every folder, `templates/`, `_ai-context/`, `skills/sync/`, `skills/correct/`, `scripts/` and `.gitignore`.
+1. `git init`. Then copy the **contents** of `scaffold/` into the vault root, dotfiles included (`cp -R <kit>/scaffold/. <vault>/`, because `scaffold/*` misses `.gitignore`).
 2. Rename `AGENTS.md.tmpl` to `AGENTS.md` and fill every `<!-- FILL -->` marker:
    - kit URL and version (from the kit's `VERSION`)
    - the projects table
    - the "How to find context" list
    - the chosen evidence policy
    - the Skills and Automation tables
-3. Create one hub per project at `1-projects/<slug>/<slug>.md` from `templates/project.md`. Seed it with their one-liner, and fill the `sync:` keywords from their answers. Ongoing responsibilities with no end date go in `2-areas/<slug>/<slug>.md`.
+3. Create one hub per project at `1-projects/<slug>/<slug>.md` from `templates/project.md`:
+   - The slug is a short, lowercase, hyphenated name, for example `kitchen-reno`.
+   - Seed the hub with their one-liner, and fill the `sync:` keywords from their answers.
+   - Put each of their **gaps** (question 6) where the missing context will live: a hub section, a note in `3-resources/`, or an Open Question. Add a pointer to it in "How to find context".
+   - **If it has an end date, it's a project.** A responsibility with no end date (health, finances, a home) goes in `2-areas/<slug>/<slug>.md`, using the same template with `type: area` and `status: ongoing`.
 4. Seed `_ai-context/people.md` from their answer to question 5 (name, role, organisation, how they know them, projects). Seed `_ai-context/active-context.md` with this week's focus.
+   Replace every placeholder in the files you seed (`{{...}}`, and `YYYY-MM-DD` in frontmatter and headings). `doctor.py` flags any you miss.
 5. Write today's daily note in `journal/` from `templates/daily.md`, recording that the vault was set up.
 6. Run `python3 scripts/doctor.py`, fix anything it reports, then make the first commit.
 7. **Privacy check before anything is pushed.** The vault will hold notes about real people and private matters, and auto-commit pushes on every edit. Push is off by default (`"push": false` in `scripts/config.json`).
    - If the user gave a remote, add it, then **confirm the remote is private**. Use the host's CLI if it's available (for example `gh repo view --json visibility`), or have the user confirm explicitly.
    - Only then set `"push": true` and do the first push.
    - If the remote can't be confirmed private, leave push off. The vault still commits locally.
+   - Either way, record the push state in the Automation section of `AGENTS.md` (for example "push: off - no remote yet"), so a later session knows to revisit it.
    - `_processing/raw/` and `_processing/processed/` are git-ignored by default, so dropped statements and scans never leave the machine. Mention this, and change it only if the user asks.
 
 ## Step 4: harness adapters (thin)
@@ -92,9 +106,9 @@ In the vault folder:
   3. **Harness lifecycle hooks**, if the harness has them.
   4. **Last resort:** an instruction in `AGENTS.md` ("at session start, run `python3 scripts/session_check.py` and show the output"). Tell the user plainly that this is the least reliable layer, because a model can forget.
 
-  Wire these two now:
-  - `scripts/session_check.py` at session start
-  - `scripts/auto_commit.py` after edits. Use `--background` from an edit hook so it doesn't block, or `--watch` as a standalone process.
+  Wire these two now, choosing per script:
+  - **`scripts/session_check.py`:** use the harness's session-start hook. If there isn't one, use the instruction in `AGENTS.md` (layer 4). A scheduler doesn't help here, because it needs to run when a session opens.
+  - **`scripts/auto_commit.py`:** use the harness's after-edit hook with `--background` if it has one, because it fires exactly when the agent edits. If not, or if the user also edits in another app (such as Obsidian), run `--watch` as a login item or user service (layer 2). That catches every edit, whatever made it.
 
   Offer `scripts/doctor.py --report` as a daily scheduled job, but don't install it without a yes.
 
@@ -102,7 +116,7 @@ In the vault folder:
 
 ## Step 5: the first source, end to end
 
-Follow `skills/sync/SKILL.md` for the source the user picked. Prefer a standard connector protocol (MCP) if the harness supports one, then the tool's own CLI or API, then exported files dropped into `_processing/raw/`. Run it once with the user watching. Fix the procedure in `SKILL.md` wherever it didn't match reality. Add the next source only after this one has worked for about a week.
+First, replace the `<!-- FILL -->` "Sources" block in the vault's `skills/sync/SKILL.md` with the real details of the source the user picked. Then follow that skill for the source. Prefer a standard connector protocol (MCP) if the harness supports one, then the tool's own CLI or API, then exported files dropped into `_processing/raw/`. Run it once with the user watching. Fix the procedure in `SKILL.md` wherever it didn't match reality. Add the next source only after this one has worked for about a week.
 
 ## Step 6: hand-off
 

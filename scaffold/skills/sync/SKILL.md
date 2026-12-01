@@ -13,7 +13,7 @@ Pull everything new since the last sync from each connected source, file it, and
 - The connected sources listed below.
 
 ## Sources
-<!-- Setup fills this in. One subsection per source: how to reach it (MCP tool name, CLI command, or export folder),
+<!-- FILL: setup fills this in. One subsection per source: how to reach it (MCP tool name, CLI command, or export folder),
 what it returns, and its quirks. Add a source only after the previous one has worked for about a week. -->
 
 ### <source name>
@@ -22,8 +22,14 @@ what it returns, and its quirks. Add a source only after the previous one has wo
 - **Evidence level of its meetings:** <transcript | summary | notes>
 - **Quirks:** <rate limits, paging, names it gets wrong (add these to `_ai-context/aliases.md`)>
 
+**File or folder sources** (exports, a synced folder):
+- Read the folder in place if you can reach it. Otherwise the user drops files into `_processing/raw/`.
+- `source_id` is the file name, or a content hash if names get reused.
+- A file counts as new when no stub carries its `source_id`, whatever its date says.
+- After filing, leave originals in an external folder where they are. Move drop-zone files to `_processing/processed/YYYY-MM-DD-<name>`, which is git-ignored by default.
+
 ## Steps
-1. **Read the window.** Take the last-pulled timestamp per source from `sync-log.md`. Record the time now: it becomes the new timestamp.
+1. **Read the window.** Take the last-pulled timestamp per source from `sync-log.md`. Read the current time from the system (for example `date -u +%Y-%m-%dT%H:%M:%S+00:00`), never guessed: it becomes the new timestamp.
 2. **Fetch** new items from each source since its timestamp.
 3. **Dedup.** For each meeting, check whether a stub with the same `source_id` already exists under `1-projects/*/meetings/transcripts/` or `2-areas/*/meetings/transcripts/`. If one does, skip the meeting. For email, dedup by thread id in the month's email digest.
 4. **Match each item to a project** using the hubs' `sync:` keywords. If nothing matches, read the content and attendees and infer. If it's still unclear, file it in `journal/unmatched/YYYY-MM.md` and list it in your report.
@@ -36,7 +42,7 @@ what it returns, and its quirks. Add a source only after the previous one has wo
 
    The test: could the user search the vault for a detail from this meeting and find it here?
 
-   Link people who have a row in `_ai-context/people.md`. Apply `_ai-context/aliases.md` to fix known misspellings.
+   Write people's names exactly as they appear in `_ai-context/people.md`. Wikilink a person only if they have their own note: plain names are fine, and a link to a note that doesn't exist shows up as broken. Apply `_ai-context/aliases.md` to fix known misspellings.
 6. **Apply the meeting evidence policy** in `AGENTS.md` to any claim about who said what, who agreed, or who's at fault. With no transcript behind the meeting, follow the policy: confirm with the user, mark the claim `(per AI summary, unverified)`, or leave it out.
 7. **Write the stub** from `templates/meeting-stub.md` in `<project>/meetings/transcripts/YYYY-MM-DD-<slug>.md`, and link it from the digest entry. Never copy a full transcript into the vault.
 8. **Extract commitments.** Promote an action item to the "My Commitments" table in `_ai-context/active-context.md` only if:

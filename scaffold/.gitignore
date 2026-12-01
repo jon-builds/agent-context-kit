@@ -4,7 +4,9 @@
 secrets/
 *.key
 *.pem
-# OS / editor noise
+# OS / editor / python noise
+__pycache__/
+*.pyc
 .DS_Store
 Thumbs.db
 .obsidian/workspace*.json

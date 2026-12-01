@@ -2,7 +2,7 @@
 """Find drift in the vault. Read-only unless --report.
 
 Checks:
-  - notes missing YAML frontmatter (or a `type:` field)
+  - notes missing YAML frontmatter (or a `type:` field), or with unfilled {{placeholders}}
   - wikilinks that don't resolve to a file
   - project/area folders with no row in AGENTS.md, and rows pointing at missing folders
   - open commitments with no Source, or whose source date is older than commitment_age_days
@@ -73,6 +73,9 @@ def check_frontmatter(files: list[Path]) -> list[str]:
             found.append(f"{rel}: frontmatter is not closed")
         elif not re.search(r"^type:\s*\S", text[3:end], re.M):
             found.append(f"{rel}: frontmatter has no type")
+        body = HTML_COMMENT.sub("", INLINE_CODE.sub("", FENCE.sub("", text)))
+        if "{{" in body or re.search(r"^(?:[\w-]+:\s*|#+ .*)YYYY-MM-DD", body, re.M):
+            found.append(f"{rel}: unfilled template placeholder")
     return found
 
 

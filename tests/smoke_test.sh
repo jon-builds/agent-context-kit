@@ -31,14 +31,16 @@ t = t.replace("|---|---|---|\n<!-- FILL: one row per project",
               "|---|---|---|\n| Kitchen renovation | `1-projects/kitchen-reno/kitchen-reno.md` | Active |\n<!-- FILL: one row per project", 1)
 p.write_text(t)
 EOF
+sed -i.bak 's/YYYY-MM-DD/2026-01-01/g' "$V/_ai-context/active-context.md" "$V/_ai-context/people.md" && rm "$V"/_ai-context/*.bak
 git -C "$V" add -A && git -C "$V" commit -qm init && git -C "$V" push -q origin main 2>/dev/null
 check "scaffold copies and commits" '[ "$(commits)" = 1 ]'
 
 echo "== doctor"
 out="$($PY "$V/scripts/doctor.py")"
-check "fresh vault has no drift" 'grep -q "no drift found" <<<"$out" || { echo "$out"; false; }'
+check "filled-in fresh vault has no drift" 'grep -q "no drift found" <<<"$out" || { echo "$out"; false; }'
 echo -e "---\ntype: daily\n---\nSee [[does-not-exist]] and [[kitchen-reno]]." > "$V/journal/2026-01-02.md"
 echo "no frontmatter here" > "$V/3-resources/loose.md"
+echo "Budget: {{budget}}" >> "$V/1-projects/kitchen-reno/kitchen-reno.md"
 mkdir -p "$V/1-projects/orphan" && echo -e "---\ntype: project\n---" > "$V/1-projects/orphan/orphan.md"
 $PY - "$V/_ai-context/active-context.md" <<'EOF'
 import sys, pathlib
@@ -51,12 +53,15 @@ out="$($PY "$V/scripts/doctor.py" --report)"; $PY "$V/scripts/doctor.py" --stric
 check "flags broken wikilink"            'grep -q "broken link \[\[does-not-exist\]\]" <<<"$out"'
 check "resolves valid wikilink"          '! grep -q "\[\[kitchen-reno\]\]" <<<"$out"'
 check "flags missing frontmatter"        'grep -q "3-resources/loose.md: no YAML frontmatter" <<<"$out"'
+check "flags unfilled placeholder"       'grep -q "kitchen-reno.md: unfilled template placeholder" <<<"$out"'
 check "flags project missing from table" 'grep -q "1-projects/orphan/ has no row" <<<"$out"'
 check "flags aging commitment"           'grep -q "Get three quotes.*open" <<<"$out"'
 check "flags commitment without source"  'grep -q "Pick tiles.*no Source" <<<"$out"'
 check "--strict exits 1 on drift"        '[ "$strict" = 1 ]'
 check "--report writes issue count"      'grep -q "^issues: [1-9]" "$V/_ai-context/drift-report.md"'
 
+sed -i.bak '/{{budget}}/d' "$V/1-projects/kitchen-reno/kitchen-reno.md" && rm "$V/1-projects/kitchen-reno/kitchen-reno.md.bak"
+check "pycache is git-ignored" 'git -C "$V" check-ignore -q scripts/__pycache__/x.pyc'
 echo "== session_check"
 out="$($PY "$V/scripts/session_check.py")"
 check "silent about sources when sync-log is empty" '! grep -q "last pulled" <<<"$out"'

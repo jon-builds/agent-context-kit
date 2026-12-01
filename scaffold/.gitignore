@@ -1,0 +1,16 @@
+# secrets never live in the vault
+.env
+*.env
+secrets/
+*.key
+*.pem
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.obsidian/workspace*.json
+.obsidian/cache
+# large raw media waiting to be processed (keep the notes, not the media)
+_processing/raw/*.mp4
+_processing/raw/*.mov
+_processing/raw/*.m4a
+_processing/raw/*.wav

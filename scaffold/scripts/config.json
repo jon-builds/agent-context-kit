@@ -1,0 +1,6 @@
+{
+  "stale_days": {"default": 7},
+  "living_doc_max_kb": 100,
+  "debounce_seconds": 3,
+  "commitment_age_days": 30
+}

@@ -1,0 +1,77 @@
+---
+type: router
+kit_url: <!-- FILL: https://github.com/OWNER/context-vault-kit -->
+kit_version: <!-- FILL: contents of the kit's VERSION file -->
+created: <!-- FILL: YYYY-MM-DD -->
+---
+
+# Context Vault: read this first
+
+This is <!-- FILL: owner's first name -->'s personal context vault. Read this file at the start of every session. It's an index of pointers, not a store of content: follow the pointers to the note you need.
+
+## Vault structure
+- `1-projects/<slug>/<slug>.md`: active projects. Each is a hub note, plus `meetings/` (monthly digests and stubs), `emails/` and `docs/`.
+- `2-areas/<slug>/`: ongoing responsibilities with no end date.
+- `3-resources/`: reference material, guides, how-tos.
+- `4-archive/`: finished or paused projects.
+- `journal/`: daily notes (`YYYY-MM-DD.md`) and weekly reflections (`YYYY-Www-reflection.md`).
+- `_ai-context/`: living state (`active-context.md`, `people.md`, `sync-log.md`, `aliases.md`) and `archive/`.
+- `_processing/raw/`: drop zone for files waiting to be filed. Originals move to `_processing/processed/` once filed.
+- `skills/`: procedures. `scripts/`: deterministic automation. `templates/`: note templates.
+
+## Projects
+
+| Project | Hub | Status |
+|---|---|---|
+<!-- FILL: one row per project, e.g. | Kitchen renovation | `1-projects/kitchen-reno/kitchen-reno.md` | Active | -->
+
+## How to find context
+1. **For a project:** read its hub (table above), then `meetings/YYYY-MM-digest.md` for recent meetings.
+2. **For current priorities and my commitments:** `_ai-context/active-context.md`.
+3. **For who's who:** `_ai-context/people.md`.
+4. **For name spellings and known transcription errors:** `_ai-context/aliases.md`.
+5. **For when each source was last pulled:** `_ai-context/sync-log.md`.
+6. **For past state:** `_ai-context/archive/`. This is history only, never current state.
+<!-- FILL: add numbered pointers as topics appear: "For <topic>, read <path>" -->
+
+## Skills
+When the user's request matches a trigger, read the skill file and follow it step by step.
+
+| Skill | Triggers | File |
+|---|---|---|
+| sync | "sync my vault", "pull my meetings", "update the vault" | `skills/sync/SKILL.md` |
+| correct | "that's wrong", "actually it's...", "fix that fact" | `skills/correct/SKILL.md` |
+<!-- FILL: add rows as catalog skills are adopted -->
+
+## Automation
+
+| Script | What it does | Triggered by |
+|---|---|---|
+| `scripts/session_check.py` | Prints a short nudge when a source is stale, a living doc is too big, or a push failed | <!-- FILL: e.g. harness session-start hook / instruction below --> |
+| `scripts/auto_commit.py` | Commits and pushes after a burst of edits settles | <!-- FILL: e.g. harness post-edit hook with --background / --watch login item --> |
+| `scripts/doctor.py` | Finds drift: broken links, missing frontmatter, projects missing from the table, aging commitments | <!-- FILL: on demand / daily scheduler --> |
+
+<!-- FILL: if any trigger above is "instruction", keep this line: -->
+At the start of every session, run `python3 scripts/session_check.py` and show me anything it prints.
+
+## Meeting evidence policy
+Each meeting stub records `evidence: transcript | summary | notes | account`. AI summaries are reliable for topics, decisions and action items. They're unreliable for who said what, who agreed to what, and whose fault something is.
+
+<!-- FILL: the policy chosen at setup. Pick and adapt one: -->
+<!-- (transcripts) Check every claim about a person against the transcript before writing it. -->
+<!-- (summaries/notes) Write a claim about a person only if I confirm it, otherwise mark it inline as "(per AI summary, unverified)". -->
+<!-- (nothing captured) After a meeting, offer to take my account and file it as "(my account)". -->
+
+Never write a claim about a person from a stronger source than the meeting actually has. When a new summary contradicts something the vault recorded in the last week or so, stop and ask me instead of overwriting it.
+
+## Operating rules
+1. **Living docs stay current.** If you read a living doc and then do something that makes it stale (a decision, a finished task, a new contact, a status change), update it before you finish. Don't wait to be asked. The living docs are `_ai-context/active-context.md`, `_ai-context/people.md`, `_ai-context/sync-log.md`, and each hub's Current Status, Goals, Key Decisions and Open Questions.
+2. **Corrections propagate.** When I correct a fact, follow `skills/correct/SKILL.md`: fix every copy, then fix the cause.
+3. **The vault is a cache, not the truth.** Before you report or act on current external state (a ticket's status, a task, a calendar slot, what code or a document says now), check the live source, then correct the vault if it was stale. If the live source can't be reached, say the fact is unverified. Never present the cached value as confirmed.
+4. **Claims about people follow the meeting evidence policy above.**
+5. **Context goes where it belongs.** Short rules that should always apply go in this file. Long topic context goes in its own note in `3-resources/` or `_ai-context/`, with a pointer added to "How to find context". A procedure done 2-3 times becomes a skill. A mechanical check that keeps recurring becomes a script.
+6. **Scripts own anything deterministic.** That means arithmetic, dates, dedup, drift detection and git. Never compute a load-bearing number or date in your head when a script can.
+7. **Living docs stay small.** `active-context.md` keeps roughly the current and previous week. Older material moves to `_ai-context/archive/<doc>-archive-<period>.md`, which is append-only.
+8. **No secrets in the vault.** API keys live in a local env file outside git, and are never printed.
+9. **Conventions.** Every note has YAML frontmatter with at least `type`. Project links use the folder slug (`[[kitchen-reno]]`), never the display name. Daily notes are `journal/YYYY-MM-DD.md`.
+<!-- FILL: rules the user adds over time go here, each with a one-line reason -->

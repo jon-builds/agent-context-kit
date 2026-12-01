@@ -76,7 +76,11 @@ In the vault folder:
 4. Seed `_ai-context/people.md` from their answer to question 5 (name, role, organisation, how they know them, projects). Seed `_ai-context/active-context.md` with this week's focus.
 5. Write today's daily note in `journal/` from `templates/daily.md`, recording that the vault was set up.
 6. Run `python3 scripts/doctor.py`, fix anything it reports, then make the first commit.
-7. If they gave a remote, add it, and push only after they confirm.
+7. **Privacy check before anything is pushed.** The vault will hold notes about real people and private matters, and auto-commit pushes on every edit. Push is off by default (`"push": false` in `scripts/config.json`).
+   - If the user gave a remote, add it, then **confirm the remote is private**. Use the host's CLI if it's available (for example `gh repo view --json visibility`), or have the user confirm explicitly.
+   - Only then set `"push": true` and do the first push.
+   - If the remote can't be confirmed private, leave push off. The vault still commits locally.
+   - `_processing/raw/` and `_processing/processed/` are git-ignored by default, so dropped statements and scans never leave the machine. Mention this, and change it only if the user asks.
 
 ## Step 4: harness adapters (thin)
 

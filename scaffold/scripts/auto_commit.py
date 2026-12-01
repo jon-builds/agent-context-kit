@@ -62,7 +62,7 @@ def newest_mtime(paths: list[str]) -> float:
         try:
             newest = max(newest, (VAULT / p).stat().st_mtime)
         except OSError:
-            newest = max(newest, time.time())  # deleted just now
+            continue  # deleted or moved away: nothing to wait for
     return newest
 
 
@@ -120,6 +120,8 @@ class Lock:
 
 
 def push(gd: Path) -> None:
+    if not load_config().get("push", False):
+        return  # local-only until the remote is confirmed private (scripts/config.json "push": true)
     remotes = git("remote").stdout.split()
     if not remotes:
         return
@@ -158,9 +160,14 @@ def commit_now(gd: Path) -> bool:
         subject = f"vault({scope_for(staged)}): {len(staged)} file{'s' if len(staged) != 1 else ''}"
         body = "\n".join(staged[:200]) + ("\n..." if len(staged) > 200 else "")
         r = git("commit", "-m", subject, "-m", body)
+        failed = gd / "vault-commit-failed"
         if r.returncode != 0:
-            print(f"[vault] commit failed: {r.stderr.strip()}", file=sys.stderr)
+            reason = (r.stderr or r.stdout or "unknown error").strip().splitlines()[-1][:200]
+            failed.write_text(f"{time.strftime('%Y-%m-%dT%H:%M:%S%z')} {reason}\n", encoding="utf-8")
+            print(f"[vault] commit failed: {reason}", file=sys.stderr)
             return False
+        if failed.exists():
+            failed.unlink()
         push(gd)
         return True
 
@@ -202,7 +209,8 @@ def main() -> int:
 
     if args.background:
         cmd = [sys.executable, str(Path(__file__).resolve()), "--debounce", str(args.debounce)]
-        kwargs = {"cwd": VAULT, "stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+        log = open(gd / "vault-autocommit.log", "a", encoding="utf-8")  # background errors land here
+        kwargs = {"cwd": VAULT, "stdin": subprocess.DEVNULL, "stdout": log, "stderr": log}
         if os.name == "nt":
             kwargs["creationflags"] = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
         else:

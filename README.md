@@ -9,7 +9,7 @@ The kit works with any harness and any model. The vault is plain markdown, the p
 Open your agent in an **empty folder** where you want the vault to live, and paste:
 
 ```text
-Read https://github.com/OWNER/context-vault-kit/blob/main/SETUP.md and follow it to set up my context vault in this folder.
+Read https://raw.githubusercontent.com/OWNER/context-vault-kit/main/SETUP.md and follow it to set up my context vault in this folder.
 ```
 
 The agent interviews you first: which tools hold your context, how your meetings are captured, your projects and your people. It then proposes a structure and waits for your yes before creating anything. Nothing is recorded, connected or pushed without your say-so.
@@ -17,7 +17,7 @@ The agent interviews you first: which tools hold your context, how your meetings
 **You need:**
 - an agent that can read and write files and, ideally, run shell commands
 - `git`
-- Python 3.8 or later
+- Python 3.9 or later
 
 Obsidian is optional, if you want a nice viewer.
 

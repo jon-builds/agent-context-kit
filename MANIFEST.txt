@@ -35,6 +35,8 @@ scaffold/skills/correct/SKILL.md
 scaffold/skills/sync/SKILL.md
 scaffold/templates/daily.md
 scaffold/templates/decision.md
+scaffold/templates/digest.md
+scaffold/templates/email-digest.md
 scaffold/templates/meeting-stub.md
 scaffold/templates/project.md
 scaffold/templates/weekly-reflection.md

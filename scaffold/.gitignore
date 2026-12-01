@@ -9,8 +9,9 @@ secrets/
 Thumbs.db
 .obsidian/workspace*.json
 .obsidian/cache
-# large raw media waiting to be processed (keep the notes, not the media)
-_processing/raw/*.mp4
-_processing/raw/*.mov
-_processing/raw/*.m4a
-_processing/raw/*.wav
+# the drop zone and filed originals stay local by default: statements, scans and
+# exports often carry sensitive data. Delete these lines only if you decide otherwise.
+_processing/raw/*
+!_processing/raw/.gitkeep
+_processing/processed/*
+!_processing/processed/.gitkeep

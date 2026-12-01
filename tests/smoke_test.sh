@@ -81,6 +81,13 @@ git -C "$V" checkout -q -- _ai-context/people.md
 
 echo "== auto_commit"
 git -C "$V" add -A && git -C "$V" commit -qm "test fixtures" && git -C "$V" push -q origin main 2>/dev/null
+echo "local only" >> "$V/journal/2026-01-02.md"
+$PY "$V/scripts/auto_commit.py" --debounce 0 2>/dev/null
+check "push is off by default (commits stay local)" '[ "$(git -C "$V" rev-parse HEAD)" != "$(git --git-dir="$TMP/remote.git" rev-parse main)" ]'
+check "drop zone is git-ignored by default" '(echo secret > "$V/_processing/raw/statement.pdf"; git -C "$V" check-ignore -q _processing/raw/statement.pdf)'
+rm -f "$V/_processing/raw/statement.pdf"
+sed -i.bak 's/"push": false/"push": true/' "$V/scripts/config.json" && rm "$V/scripts/config.json.bak"
+git -C "$V" commit -qam "enable push" && git -C "$V" push -q origin main 2>/dev/null
 base=$(commits)
 for i in 1 2 3; do echo "edit $i" >> "$V/journal/2026-01-02.md"; done
 $PY "$V/scripts/auto_commit.py" --debounce 1
@@ -115,8 +122,28 @@ check "recovery clears sentinel"        '[ ! -f "$V/.git/vault-push-failed" ]'
 check "recovery pushes backlog"         '[ "$(git -C "$V" rev-parse HEAD)" = "$(git --git-dir="$TMP/remote.git" rev-parse main)" ]'
 
 base=$(commits)
+git -C "$V" rm -q --cached 3-resources/loose.md >/dev/null 2>&1; git -C "$V" commit -qm "untrack" >/dev/null 2>&1; base=$(commits)
+echo -e "---\ntype: resource\n---" > "$V/3-resources/to-delete.md"; git -C "$V" add -A; git -C "$V" commit -qm fixture; base=$(commits)
+rm "$V/3-resources/to-delete.md"
+$PY "$V/scripts/auto_commit.py" --debounce 1 2>/dev/null
+check "delete-only change commits"      '[ "$(commits)" = $((base+1)) ]'
+mv "$V/journal/2026-01-02.md" "$V/4-archive/2026-01-02.md"
+$PY "$V/scripts/auto_commit.py" --debounce 1 2>/dev/null
+check "moved file commits"              '[ "$(commits)" = $((base+2)) ]'
+
+base=$(commits)
+printf '#!/bin/sh\necho "hook says no" >&2\nexit 1\n' > "$V/.git/hooks/pre-commit"; chmod +x "$V/.git/hooks/pre-commit"
+echo "blocked" >> "$V/4-archive/2026-01-02.md"
+$PY "$V/scripts/auto_commit.py" --debounce 0 2>/dev/null
+check "commit failure writes sentinel"  '[ -f "$V/.git/vault-commit-failed" ]'
+check "session_check reports failed commit" '$PY "$V/scripts/session_check.py" | grep -q "last auto-commit failed"'
+rm "$V/.git/hooks/pre-commit"
+$PY "$V/scripts/auto_commit.py" --debounce 0 2>/dev/null
+check "next good commit clears sentinel" '[ ! -f "$V/.git/vault-commit-failed" ] && [ "$(commits)" = $((base+1)) ]'
+
+base=$(commits)
 $PY "$V/scripts/auto_commit.py" --watch --debounce 1 --interval 0.3 & wpid=$!
-sleep 0.5; echo "watched edit" >> "$V/journal/2026-01-02.md"; sleep 3; kill $wpid 2>/dev/null; wait $wpid 2>/dev/null
+sleep 0.5; echo "watched edit" >> "$V/4-archive/2026-01-02.md"; sleep 3; kill $wpid 2>/dev/null; wait $wpid 2>/dev/null
 check "--watch commits after quiet"     '[ "$(commits)" = $((base+1)) ]'
 
 echo "== kit"

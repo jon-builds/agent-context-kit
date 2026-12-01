@@ -27,7 +27,7 @@ what it returns, and its quirks. Add a source only after the previous one has wo
 2. **Fetch** new items from each source since its timestamp.
 3. **Dedup.** For each meeting, check whether a stub with the same `source_id` already exists under `1-projects/*/meetings/transcripts/` or `2-areas/*/meetings/transcripts/`. If one does, skip the meeting. For email, dedup by thread id in the month's email digest.
 4. **Match each item to a project** using the hubs' `sync:` keywords. If nothing matches, read the content and attendees and infer. If it's still unclear, file it in `journal/unmatched/YYYY-MM.md` and list it in your report.
-5. **Write the digest entry.** Meetings go in `<project>/meetings/YYYY-MM-digest.md` and email in `<project>/emails/YYYY-MM-email-digest.md`. **Append** to the month's file, and create it if missing. Never write a file per meeting. Each entry contains:
+5. **Write the digest entry.** Meetings go in `<project>/meetings/YYYY-MM-digest.md` and email in `<project>/emails/YYYY-MM-email-digest.md`. **Append** to the month's file. If it's missing, create it from `templates/digest.md` (or `templates/email-digest.md` for email). Never write a file per meeting. Each entry contains:
    - a heading with the date, title and `evidence:` level
    - **Decisions**, with the rationale
    - **Action items**, with owner and deadline

@@ -35,6 +35,10 @@ def main() -> int:
                 + " - commits are safe locally; run: git pull --rebase && git push"
             )
 
+        if gd and (gd / "vault-commit-failed").exists():
+            msg = (gd / "vault-commit-failed").read_text(encoding="utf-8").strip()
+            lines.append(f"last auto-commit failed ({msg}) - run: git status")
+
         report = AI / "drift-report.md"
         if report.exists():
             m = re.search(r"^issues:\s*(\d+)", report.read_text(encoding="utf-8"), re.M)

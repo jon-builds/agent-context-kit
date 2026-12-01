@@ -18,6 +18,7 @@ DEFAULT_CONFIG = {
         "_ai-context/people.md",
     ],
     "debounce_seconds": 3,
+    "push": False,  # set true only after the remote is confirmed PRIVATE
     "commitment_age_days": 30,
 }
 

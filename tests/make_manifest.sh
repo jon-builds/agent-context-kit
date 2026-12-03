@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 {
-  echo "# Files in context-vault-kit, relative to the raw base URL in SETUP.md."
+  echo "# Files in agent-context-kit, relative to the raw base URL in SETUP.md."
   echo "# Agents that cannot clone: fetch each path you need. Regenerate with tests/make_manifest.sh."
   printf '%s\n' SETUP.md VERSION CHANGELOG.md docs/principles.md docs/portability.md
   find scaffold catalog -type f ! -name '.DS_Store' ! -name '*.pyc' ! -path '*/__pycache__/*' | LC_ALL=C sort

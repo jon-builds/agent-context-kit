@@ -2,8 +2,8 @@
 
 You're helping the user build a **personal context vault**: a git-backed folder of markdown notes that you read at the start of every session and keep up to date, so that over time you have the context they need for their work. Build it with them step by step. Don't create everything at once, and don't create anything before they say yes.
 
-**Kit:** `https://github.com/OWNER/context-vault-kit`
-**Raw file base:** `https://raw.githubusercontent.com/OWNER/context-vault-kit/main/`
+**Kit:** `https://github.com/jon-builds/agent-context-kit`
+**Raw file base:** `https://raw.githubusercontent.com/jon-builds/agent-context-kit/main/`
 
 The vault must stay portable, because the user may change harness or model later:
 - Procedures are markdown (`skills/*/SKILL.md`).
@@ -14,7 +14,7 @@ The vault must stay portable, because the user may change harness or model later
 
 ## Step 0: get the kit files (don't write anything to the vault yet)
 
-- **If you can run shell commands:** `git clone --depth 1 https://github.com/OWNER/context-vault-kit "<a temp dir outside the vault>"`. Read the files from there.
+- **If you can run shell commands:** `git clone --depth 1 https://github.com/jon-builds/agent-context-kit "<a temp dir outside the vault>"`. Read the files from there.
 - **If you can only fetch URLs:** fetch `MANIFEST.txt` from the raw base. Then fetch each path it lists when you need it. Every path is relative to the raw base.
 - Never scaffold inside the kit clone. The vault goes in the folder the user chose (usually the current, empty folder).
 

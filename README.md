@@ -1,4 +1,4 @@
-# context-vault-kit
+# agent-context-kit
 
 A starter kit for building a **personal context vault**: a git-backed folder of markdown notes that your AI agent reads at the start of every session and keeps up to date. Over time the agent builds up the context it needs for your work, so you stop re-explaining your projects, your people and what was decided last week.
 
@@ -9,7 +9,7 @@ The kit works with any harness and any model. The vault is plain markdown, the p
 Open your agent in an **empty folder** where you want the vault to live, and paste:
 
 ```text
-Read https://raw.githubusercontent.com/OWNER/context-vault-kit/main/SETUP.md and follow it to set up my context vault in this folder.
+Read https://raw.githubusercontent.com/jon-builds/agent-context-kit/main/SETUP.md and follow it to set up my context vault in this folder.
 ```
 
 The agent interviews you first: which tools hold your context, how your meetings are captured, your projects and your people. It then proposes a structure and waits for your yes before creating anything. Nothing is recorded, connected or pushed without your say-so.
@@ -60,7 +60,7 @@ More detail: [`docs/principles.md`](docs/principles.md) · [`docs/portability.md
 
 ## Updating
 
-Your vault's `AGENTS.md` records the kit version it was built from. To update, ask your agent: *"Check context-vault-kit for a newer version and show me what changed before applying anything."* See the "Updating from the kit" section in `SETUP.md`.
+Your vault's `AGENTS.md` records the kit version it was built from. To update, ask your agent: *"Check agent-context-kit for a newer version and show me what changed before applying anything."* See the "Updating from the kit" section in `SETUP.md`.
 
 ## License
 

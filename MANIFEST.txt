@@ -1,4 +1,4 @@
-# Files in context-vault-kit, relative to the raw base URL in SETUP.md.
+# Files in agent-context-kit, relative to the raw base URL in SETUP.md.
 # Agents that cannot clone: fetch each path you need. Regenerate with tests/make_manifest.sh.
 SETUP.md
 VERSION
